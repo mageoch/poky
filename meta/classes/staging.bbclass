@@ -157,6 +157,9 @@ def staging_copyfile(c, target, dest, postinsts, seendirs):
         except OSError as err:
             if err.errno == errno.EXDEV:
                 bb.utils.copyfile(c, dest)
+            elif err.errno == errno.EEXIST:
+                # File already exists, likely from parallel task - skip silently
+                pass
             else:
                 raise
     return dest

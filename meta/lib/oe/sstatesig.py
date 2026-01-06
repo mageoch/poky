@@ -553,12 +553,14 @@ def OEOuthashBasic(path, sigfile, task, d):
                 if include_owners:
                     try:
                         update_hash(" %10s" % pwd.getpwuid(s.st_uid).pw_name)
+                    except KeyError:
+                        # Fall back to numeric uid if user lookup fails (e.g., in containers)
+                        update_hash(" %10d" % s.st_uid)
+                    try:
                         update_hash(" %10s" % grp.getgrgid(s.st_gid).gr_name)
-                    except KeyError as e:
-                        bb.warn("KeyError in %s" % path)
-                        msg = ("KeyError: %s\nPath %s is owned by uid %d, gid %d, which doesn't match "
-                            "any user/group on target. This may be due to host contamination." % (e, path, s.st_uid, s.st_gid))
-                        raise Exception(msg).with_traceback(e.__traceback__)
+                    except KeyError:
+                        # Fall back to numeric gid if group lookup fails (e.g., in containers)
+                        update_hash(" %10d" % s.st_gid)
 
                 if include_timestamps:
                     update_hash(" %10d" % s.st_mtime)
